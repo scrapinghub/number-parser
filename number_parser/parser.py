@@ -388,8 +388,10 @@ def parse_fraction(input_string, language=None):
         if position_of_separator == -1:
             continue
 
-        string_before_separator = input_string[:position_of_separator]
-        string_after_separator = input_string[position_of_separator + len(separator) :]
+        string_before_separator = input_string[:position_of_separator].rstrip(" -")
+        string_after_separator = input_string[
+            position_of_separator + len(separator) :
+        ].lstrip(" -")
 
         number_before_separator = parse_number(string_before_separator, language)
         number_after_separator = parse_number(string_after_separator, language)

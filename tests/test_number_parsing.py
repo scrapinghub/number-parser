@@ -178,6 +178,8 @@ def test_parse_sentences_ordinal(expected, test_input, lang):
         ("one hundred and forty two divided by eleven", "142/11", "en"),
         ("one hundred and forty two / eleven", "142/11", "en"),
         ("one hundred and forty two over eleven", "142/11", "en"),
+        ("one-over-two", "1/2", "en"),
+        ("one - over - two", "1/2", "en"),
         (
             "two million three thousand and nineteen/two thousand and nineteen",
             "2003019/2019",
@@ -233,5 +235,13 @@ def test_parse_negative(expected, test_input, lang):
     assert parse(test_input, language=lang) == expected
 
 
-def test_parse_fraction_negative():
-    assert parse_fraction("minus one over two") == "-1/2"
+@pytest.mark.parametrize(
+    ("test_input", "expected"),
+    [
+        ("minus one over two", "-1/2"),
+        ("-one-over-minus two", "-1/-2"),
+        ("one over −two", "1/-2"),
+    ],
+)
+def test_parse_fraction_negative(test_input, expected):
+    assert parse_fraction(test_input) == expected
