@@ -131,7 +131,7 @@ def test_parse_ambiguity_in_multipliers(expected, test_input):
 
 
 @pytest.mark.parametrize(
-    "test_input,types,expected",
+    ("test_input", "types", "expected"),
     [
         (
             "First day, the Twenty  First and one hundred and second",
@@ -160,7 +160,7 @@ def test_parse_types(test_input, types, expected):
 
 
 def test_parse_unknown_type():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  # noqa: PT011
         parse("two", LANG, types={"fraction"})
 
 
