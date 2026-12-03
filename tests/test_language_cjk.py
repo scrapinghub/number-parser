@@ -4,7 +4,7 @@ from number_parser import parse, parse_number, parse_ordinal
 
 
 @pytest.mark.parametrize(
-    "test_input,expected,lang",
+    ("test_input", "expected", "lang"),
     [
         ("三", 3, None),
         ("百四十五", 145, None),
@@ -36,7 +36,7 @@ def test_parse_number(expected, test_input, lang):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected,lang",
+    ("test_input", "expected", "lang"),
     [
         ("我有三百五十个苹果。", "我有350个苹果。", "zh"),
         ("二〇二四年三月十五日", "2024年3月15日", "zh"),
@@ -53,7 +53,7 @@ def test_parse(expected, test_input, lang):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected,lang",
+    ("test_input", "expected", "lang"),
     [
         ("第三", 3, None),
         ("第一百零五", 105, "zh"),
