@@ -6,6 +6,8 @@ SENTENCE_SEPARATORS = [".", ","]
 SUPPORTED_LANGUAGES = ["en", "es", "hi", "ru", "uk"]
 RE_BUG_LANGUAGES = ["hi"]
 NEGATIVE_SIGNS = ["-", "−"]
+_SCALE_SKIP_TOKENS = {"en": ["and"]}
+"""Skip tokens that can only follow a hundred or a bigger power of ten."""
 
 
 class LanguageData:
@@ -33,6 +35,7 @@ class LanguageData:
         self.negative_words = [
             _strip_accents(word) for word in language_info["NEGATIVE_WORDS"]
         ]
+        self._scale_skip_tokens = _SCALE_SKIP_TOKENS.get(language, [])
 
         self.all_numbers = {
             **self.unit_numbers,
@@ -142,6 +145,13 @@ def _build_number(token_list, lang_data):
             current_grp_value,
             lang_data,
         )
+        if (
+            valid
+            and previous_token not in lang_data.hundreds
+            and previous_token not in lang_data.big_powers_of_ten
+            and any(t in lang_data._scale_skip_tokens for t in used_skip_tokens)
+        ):
+            valid = False
         if not valid:
             total_value += current_grp_value
             value_list.append(str(total_value))
@@ -350,7 +360,7 @@ def _parse_unsigned_number(input_string, language, lang_data):
     if not input_string.strip():
         return None
 
-    if input_string.strip().isnumeric():
+    if input_string.strip().isdecimal():
         return int(input_string)
 
     # Normalize the input string by removing apostrophes
