@@ -122,7 +122,7 @@ def _apply_big_power_of_ten(token, current_grp_value, group_has_token, lang_data
     return current_grp_value, True, flushed_value, None
 
 
-def _build_number(token_list, lang_data):
+def _build_number(token_list, lang_data):  # noqa: PLR0915
     """Incrementally builds a number from the list of tokens."""
     total_value = 0
     current_grp_value = 0
