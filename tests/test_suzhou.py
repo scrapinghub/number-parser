@@ -4,7 +4,7 @@ from number_parser import parse, parse_number
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("〤", 4),
         ("〤〇〢", 402),
@@ -20,7 +20,7 @@ def test_parse_number(test_input, expected):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("价格〤〇〢元", "价格402元"),
         ("〡一 and two", "11 and 2"),
