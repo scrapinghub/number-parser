@@ -121,7 +121,7 @@ def _check_large_multiplier(current_token, total_value, current_grp_value, lang_
     return False
 
 
-def _build_cjk_number(token_list, lang_data):
+def _build_cjk_number(token_list, lang_data):  # noqa: PLR0912
     """
     Builds numbers from CJK tokens, where 十, 百 and 千 multiply the digit
     before them, and 万, 億 and bigger multiply everything before them since
@@ -194,7 +194,7 @@ def _build_cjk_number(token_list, lang_data):
     return value_list
 
 
-def _build_number(token_list, lang_data):
+def _build_number(token_list, lang_data):  # noqa: PLR0912, PLR0915
     """Incrementally builds a number from the list of tokens."""
     if lang_data._is_cjk:
         return _build_cjk_number(token_list, lang_data)
