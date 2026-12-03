@@ -381,7 +381,7 @@ def parse_fraction(input_string, language=None):
     return None
 
 
-def parse(input_string, language=None, types=None):
+def parse(input_string, language=None, types=None):  # noqa: PLR0915
     """
     Converts all the numbers in a sentence written in natural language to their numeric type while keeping
     the other words unchanged. Returns the transformed string.
@@ -473,7 +473,7 @@ def parse(input_string, language=None, types=None):
             _build_and_add_number()
             # "I" is far more likely to be the English pronoun.
             roman_number = (
-                _parse_roman(token) if "roman" in types and token != "I" else None
+                _parse_roman(token) if "roman" in types and token != "I" else None  # noqa: S105
             )
             current_sentence.append(
                 token if roman_number is None else str(roman_number)

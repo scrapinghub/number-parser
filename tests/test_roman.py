@@ -4,7 +4,7 @@ from number_parser import parse, parse_number
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("I", 1),
         ("IV", 4),
@@ -26,7 +26,7 @@ def test_parse_number(test_input, expected):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("Built in MDCCLXXVI.", "Built in 1776."),
         ("Louis XIV and Louis XV", "Louis 14 and Louis 15"),
