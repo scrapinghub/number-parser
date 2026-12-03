@@ -15,7 +15,7 @@ from number_parser.parser import LanguageData, parse_ordinal
         (" 3 ", 3, None),
         ("٣", 3, None),
         ("三", None, None),
-        ("Ⅻ", None, None),
+        ("Ⅻ", 12, None),
         ("½", None, None),
         ("²", None, "en"),
         # en
