@@ -106,7 +106,7 @@ def _check_large_multiplier(current_token, total_value, current_grp_value, lang_
     return False
 
 
-def _build_number(token_list, lang_data):
+def _build_number(token_list, lang_data):  # noqa: PLR0915
     """Incrementally builds a number from the list of tokens.
 
     Returns the list of values built, and the index in *token_list* of the
@@ -369,7 +369,7 @@ def parse_fraction(input_string, language=None):
     return None
 
 
-def parse(input_string, language=None, types=None):
+def parse(input_string, language=None, types=None):  # noqa: PLR0915
     """
     Converts all the numbers in a sentence written in natural language to their numeric type while keeping
     the other words unchanged. Returns the transformed string.
