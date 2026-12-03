@@ -129,7 +129,7 @@ def test_parse_digits_before_multiplier(expected, test_input, lang):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected,lang",
+    ("test_input", "expected", "lang"),
     [
         ("OnE DaY at a Time.", "1 DaY at a Time.", "en"),
         ("SeVentY THREE days of SUMMER!!!.", "73 days of SUMMER!!!.", "en"),

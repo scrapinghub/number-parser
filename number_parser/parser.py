@@ -55,8 +55,7 @@ class LanguageData:
 
         self.group_separator, self.decimal_separator = DIGIT_SEPARATORS[language]
         self.digits_pattern = re.compile(
-            r"(?:\d{1,3}(?:%s\d{3})+|\d+)(?:%s\d+)?"
-            % (re.escape(self.group_separator), re.escape(self.decimal_separator))
+            rf"(?:\d{{1,3}}(?:{re.escape(self.group_separator)}\d{{3}})+|\d+)(?:{re.escape(self.decimal_separator)}\d+)?"
         )
 
 
@@ -124,7 +123,7 @@ def _check_large_multiplier(current_token, total_value, current_grp_value, lang_
     return False
 
 
-def _build_number(token_list, lang_data):
+def _build_number(token_list, lang_data):  # noqa: PLR0912, PLR0915
     """Incrementally builds a number from the list of tokens."""
     total_value = 0
     current_grp_value = 0
