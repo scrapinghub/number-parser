@@ -9,6 +9,8 @@ _NUMBER_TYPES = {"cardinal", "ordinal", "roman"}
 _DEFAULT_NUMBER_TYPES = _NUMBER_TYPES - {"roman"}
 _ROMAN_RE = re.compile(r"M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})")
 _ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+_SCALE_SKIP_TOKENS = {"en": ["and"]}
+"""Skip tokens that can only follow a hundred or a bigger power of ten."""
 
 
 class LanguageData:
@@ -26,13 +28,14 @@ class LanguageData:
     def __init__(self, language):
         if language not in SUPPORTED_LANGUAGES:
             raise ValueError(f'"{language}" is not a supported language')
-        language_info = getattr(import_module("number_parser.data." + language), "info")
+        language_info = import_module("number_parser.data." + language).info
         self.unit_numbers = _normalize_dict(language_info["UNIT_NUMBERS"])
         self.direct_numbers = _normalize_dict(language_info["DIRECT_NUMBERS"])
         self.tens = _normalize_dict(language_info["TENS"])
         self.hundreds = _normalize_dict(language_info["HUNDREDS"])
         self.big_powers_of_ten = _normalize_dict(language_info["BIG_POWERS_OF_TEN"])
         self.skip_tokens = language_info["SKIP_TOKENS"]
+        self._scale_skip_tokens = _SCALE_SKIP_TOKENS.get(language, [])
 
         self.all_numbers = {
             **self.unit_numbers,
@@ -64,25 +67,25 @@ def _check_validity(
         # both tokens are "units" or "direct numbers"
         return False
 
-    elif current_token in lang_data.direct_numbers and previous_token in lang_data.tens:
+    if current_token in lang_data.direct_numbers and previous_token in lang_data.tens:
         # current token in "direct numbers" and previous token in "tens"
         return False
 
-    elif current_token in lang_data.tens and (
+    if current_token in lang_data.tens and (
         previous_token in lang_data.tens
         or previous_token in lang_data.unit_and_direct_numbers
     ):
         # current token in "tens" and previous token in "tens" or it's a "unit" or "direct number"
         return False
 
-    elif (
+    if (
         current_token in lang_data.hundreds
         and previous_token not in lang_data.big_powers_of_ten
     ):
         # current token in "hundreds" and previous token is not a "big power of ten"
         return False
 
-    elif current_token in lang_data.big_powers_of_ten:
+    if current_token in lang_data.big_powers_of_ten:
         # current token is a "big power of ten"
         power_of_ten = lang_data.big_powers_of_ten[current_token]
         if power_of_ten < current_grp_value:
@@ -142,13 +145,19 @@ def _build_number(token_list, lang_data):
             current_grp_value,
             lang_data,
         )
+        if (
+            valid
+            and previous_token not in lang_data.hundreds
+            and previous_token not in lang_data.big_powers_of_ten
+            and any(t in lang_data._scale_skip_tokens for t in used_skip_tokens)
+        ):
+            valid = False
         if not valid:
             total_value += current_grp_value
             value_list.append(str(total_value))
             total_value = 0
             current_grp_value = 0
-            for skip_token in used_skip_tokens:
-                value_list.append(skip_token)
+            value_list.extend(used_skip_tokens)
             previous_power_of_10 = None
 
         if token in lang_data.unit_and_direct_numbers:
@@ -312,7 +321,7 @@ def parse_number(input_string, language=None):
     if not input_string.strip():
         return None
 
-    if input_string.strip().isnumeric():
+    if input_string.strip().isdecimal():
         return int(input_string)
 
     roman_number = _parse_roman(input_string.strip())
