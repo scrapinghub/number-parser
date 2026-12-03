@@ -13,7 +13,7 @@ LANG = "en"
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("eleven", 11),
         ("nineteen", 19),
@@ -34,6 +34,8 @@ LANG = "en"
             123_456_789,
         ),
         ("nineteen billion and nineteen", 19_000_000_019),
+        ("five hundred and one thousand", 501_000),
+        ("thirty and six hundred", None),
     ],
 )
 def test_parse_number(expected, test_input):
@@ -41,7 +43,7 @@ def test_parse_number(expected, test_input):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("100000", 100_000),
         ("1 2", None),
@@ -54,7 +56,7 @@ def test_parse_number_digits(expected, test_input):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         (
             "twenty-five cows, twelve chickens and one hundred twenty five kg of potatoes.",
@@ -76,6 +78,8 @@ def test_parse_number_digits(expected, test_input):
             "the     sun      is     hundred     and   twelve       km     away.",
             "the     sun      is     112 km     away.",
         ),
+        ("thirty and six hundred", "30 and 600"),
+        ("two hundred and thirty and six", "230 and 6"),
     ],
 )
 def test_parse_basic_sentences(expected, test_input):
@@ -83,7 +87,7 @@ def test_parse_basic_sentences(expected, test_input):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("one two three four twenty five.", "1 2 3 4 25."),
         ("one two three four twenty, five.", "1 2 3 4 20, 5."),
@@ -95,7 +99,7 @@ def test_parse_ambiguity_in_separators(expected, test_input):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("one, two, three,", "1, 2, 3,"),
         ("one , two , three ,", "1 , 2 , 3 ,"),
@@ -108,7 +112,7 @@ def test_parse_separators_and_spacing(expected, test_input):
 
 
 @pytest.mark.parametrize(
-    "test_input,expected",
+    ("test_input", "expected"),
     [
         ("two thousand thousand", "2000 1000"),
         ("two thousand million", "2000000000"),
