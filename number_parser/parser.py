@@ -187,6 +187,7 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
         used_skip_tokens = []
     total_value += current_grp_value
     value_list.append(str(total_value))
+    value_list.extend(used_skip_tokens)
     return value_list, last_start
 
 
@@ -406,6 +407,16 @@ def parse(input_string, language=None, types=None):  # noqa: PLR0915
 
     def _build_and_add_number(pop_last_space=False, number_type="cardinal"):
         if tokens_taken:
+            # Keep separators that have no number after them in the original text.
+            end = len(tokens_taken)
+            while end and _is_skip_token(tokens_taken[end - 1], lang_data):
+                end -= 1
+            trailing_text = ""
+            if end < len(tokens_taken):
+                trailing_text = "".join(raw_tokens_taken[end:] + pending_whitespace)
+                del tokens_taken[end:]
+                del raw_tokens_taken[end:]
+
             # Only the last number of a run can be an ordinal, e.g. with
             # ordinals only, "two twenty first" becomes "two 21".
             values, last_start = _build_number(tokens_taken, lang_data)
@@ -435,8 +446,10 @@ def parse(input_string, language=None, types=None):  # noqa: PLR0915
             for number in result:
                 current_sentence.extend([number, " "])
 
-            if pop_last_space:
+            if pop_last_space or trailing_text:
                 current_sentence.pop()
+            if trailing_text:
+                current_sentence.append(trailing_text)
 
     def _take(token, compare_token):
         tokens_taken.append(compare_token)
@@ -471,13 +484,6 @@ def parse(input_string, language=None, types=None):  # noqa: PLR0915
         ):
             _take(token, compare_token)
         else:
-            if tokens_taken and _is_skip_token(tokens_taken[-1], lang_data):
-                # when finishing with a skip_token --> keep it
-                skip_token = tokens_taken.pop()
-                raw_tokens_taken.pop()
-                _build_and_add_number()
-                current_sentence.extend([skip_token, " "])
-
             _build_and_add_number()
             current_sentence.append(token)
 

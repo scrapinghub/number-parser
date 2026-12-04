@@ -43,6 +43,14 @@ def test_parse_number(expected, test_input):
 
 
 @pytest.mark.parametrize(
+    "test_input",
+    ["five and", "one hundred and ", "twenty-", "five and -"],
+)
+def test_parse_number_rejects_trailing_separators(test_input):
+    assert parse_number(test_input, LANG) is None
+
+
+@pytest.mark.parametrize(
     ("test_input", "expected"),
     [
         ("100000", 100_000),
@@ -83,6 +91,21 @@ def test_parse_number_digits(expected, test_input):
     ],
 )
 def test_parse_basic_sentences(expected, test_input):
+    assert parse(test_input, LANG) == expected
+
+
+@pytest.mark.parametrize(
+    ("test_input", "expected"),
+    [
+        ("five and", "5 and"),
+        ("one hundred and.", "100 and."),
+        ("twenty-", "20-"),
+        ("five and -", "5 and -"),
+        ("five and - cows", "5 and - cows"),
+        ("five  AND - cows", "5  AND - cows"),
+    ],
+)
+def test_parse_preserves_trailing_separators(test_input, expected):
     assert parse(test_input, LANG) == expected
 
 
