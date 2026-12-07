@@ -87,11 +87,7 @@ def _check_validity(
         power_of_ten = lang_data.big_powers_of_ten[current_token]
         if power_of_ten < current_grp_value:
             return False
-        if (
-            total_value != 0
-            and previous_power_of_10
-            and power_of_ten >= previous_power_of_10
-        ):
+        if previous_power_of_10 and power_of_ten >= previous_power_of_10:
             return False
     return True
 
@@ -114,6 +110,7 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
     """
     total_value = 0
     current_grp_value = 0
+    group_has_token = False
     previous_token = None
     previous_power_of_10 = None
     value_list = []
@@ -135,6 +132,7 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
             total_value = combined_value * lang_data.big_powers_of_ten[token]
             previous_token = token
             current_grp_value = 0
+            group_has_token = False
             used_skip_tokens = []
             previous_power_of_10 = lang_data.big_powers_of_ten[token]
             continue
@@ -159,28 +157,34 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
             value_list.append(str(total_value))
             total_value = 0
             current_grp_value = 0
+            group_has_token = False
             value_list.extend(used_skip_tokens)
             previous_power_of_10 = None
             last_start = index
 
         if token in lang_data.unit_and_direct_numbers:
             current_grp_value += lang_data.unit_and_direct_numbers[token]
+            group_has_token = True
 
         elif token in lang_data.tens:
             current_grp_value += lang_data.tens[token]
+            group_has_token = True
 
         elif token in lang_data.hundreds:
             current_grp_value += lang_data.hundreds[token]
+            group_has_token = True
 
         elif token in lang_data.big_powers_of_ten:
             power_of_ten = lang_data.big_powers_of_ten[token]
-            if current_grp_value == 0:
+            if not group_has_token:
                 current_grp_value = 1
 
             current_grp_value *= power_of_ten
+            group_has_token = True
             if power_of_ten > lang_data.maximum_group_value:
                 total_value += current_grp_value
                 current_grp_value = 0
+                group_has_token = False
                 previous_power_of_10 = power_of_ten
 
         previous_token = token
