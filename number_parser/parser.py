@@ -333,12 +333,7 @@ def parse_fraction(input_string, language=None):
     FRACTION_SEPARATORS = ["divided by", "over", "by", "/"]
 
     for separator in FRACTION_SEPARATORS:
-        if separator == "/":
-            separator_match = re.search(re.escape(separator), input_string)
-        else:
-            separator_match = re.search(
-                rf"\b{re.escape(separator)}\b", input_string, re.IGNORECASE
-            )
+        separator_match = re.search(re.escape(separator), input_string, re.IGNORECASE)
 
         if separator_match is None:
             continue
