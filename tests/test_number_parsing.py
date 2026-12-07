@@ -187,6 +187,12 @@ def test_parse_sentences_ordinal(expected, test_input, lang):
             "en",
         ),
         ("billion over nineteen billion and nineteen", "1000000000/19000000019", "en"),
+        # zero denominator
+        ("one over zero", None, "en"),
+        ("zero over zero", None, "en"),
+        # capitalized separators
+        ("One Over Two", "1/2", "en"),
+        ("One Divided By Two", "1/2", "en"),
     ],
 )
 def test_parse_fraction(expected, test_input, lang):
