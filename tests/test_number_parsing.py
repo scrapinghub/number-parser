@@ -32,6 +32,7 @@ from number_parser.parser import LanguageData, parse_ordinal
         ("zero thousand", 0, "en"),
         ("zero million", 0, "en"),
         ("thousand", 1_000, "en"),
+        ("zero thousand thousand", None, "en"),
         # hi
         ("छह सौ छियासठ", 666, "hi"),
         ("एक लाख", 100000, "hi"),
@@ -68,17 +69,6 @@ def test_parse_number(expected, test_input, lang):
 
 
 @pytest.mark.parametrize(
-    ("test_input", "expected"),
-    [
-        ("report at zero hundred hours", "report at 0 hours"),
-        ("zero thousand books", "0 books"),
-    ],
-)
-def test_parse_explicit_zero_before_power_word(test_input, expected):
-    assert parse(test_input) == expected
-
-
-@pytest.mark.parametrize(
     ("test_input", "expected", "lang"),
     [
         # en
@@ -99,6 +89,8 @@ def test_parse_explicit_zero_before_power_word(test_input, expected):
             "the     sun      is     112 km     away.",
             "en",
         ),
+        ("report at zero hundred hours", "report at 0 hours", "en"),
+        ("zero thousand books", "0 books", "en"),
         # es
         (
             "dos y dos son cuatro cuatro y dos son seis seis y dos son ocho y ocho dieciséis",
