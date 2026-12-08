@@ -333,6 +333,9 @@ def parse_number(input_string, language=None):
         if _is_skip_token(token, lang_data) and index != 0:
             continue
         return None
+    if not any(_is_cardinal_token(token, lang_data) for token in normalized_tokens):
+        # Only blanks and skip tokens are left, e.g. "-", "''" or " and".
+        return None
     number_built, _ = _build_number(normalized_tokens, lang_data)
     if len(number_built) == 1:
         return int(number_built[0])
