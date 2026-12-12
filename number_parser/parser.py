@@ -191,11 +191,23 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
 
 
 def _tokenize(input_string, language):
-    """Breaks string on any non-word character."""
+    """Split on non-word characters, keeping combining marks with their base."""
     input_string = input_string.replace("\xad", "")
     if language in RE_BUG_LANGUAGES:
         return re.split(r"(\s+)", input_string)
-    return re.split(r"(\W)", input_string)
+    if input_string.isascii():
+        return re.split(r"(\W)", input_string)
+
+    # Keep the original spelling for words that parse() passes through.
+    tokens = []
+    start = 0
+    for match in re.finditer(r"\W", input_string):
+        if match.start() > start and unicodedata.category(match[0]).startswith("M"):
+            continue
+        tokens.extend((input_string[start : match.start()], match[0]))
+        start = match.end()
+    tokens.append(input_string[start:])
+    return tokens
 
 
 def _strip_accents(word):

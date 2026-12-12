@@ -193,6 +193,31 @@ def test_parse_fraction(expected, test_input, lang):
     assert parse_fraction(test_input, language=lang) == expected
 
 
+@pytest.mark.parametrize(
+    ("text", "language", "expected"),
+    [
+        ("девяно\u0301сто пять", "ru", 95),
+        ("три\u0301ста", "ru", 300),
+        ("ві\u0301сімдесят", "uk", 80),
+        ("во\u0301семьдесят", None, 80),
+        ("diecise\u0301is", "es", 16),
+    ],
+)
+def test_combining_marks_in_number_words(text, language, expected):
+    assert parse(text, language) == str(expected)
+    assert parse_number(text, language) == expected
+
+
+def test_combining_marks_do_not_expose_number_fragments():
+    text = "сто\u0301ит, пожалуи\u0306ста"
+    assert parse(text, "ru") == text
+
+
+def test_combining_marks_in_ordinals():
+    assert parse_ordinal("fi\u0301rst", "en") == 1
+    assert parse("fi\u0301rst, second", "en") == "1st, 2nd"
+
+
 def test_LanguageData_unsupported_language():
     with pytest.raises(ValueError, match='"xxxx" is not a supported language'):
         LanguageData("xxxx")
