@@ -34,6 +34,8 @@ LANG = "en"
             123_456_789,
         ),
         ("nineteen billion and nineteen", 19_000_000_019),
+        ("five hundred and one thousand", 501_000),
+        ("thirty and six hundred", None),
     ],
 )
 def test_parse_number(expected, test_input):
@@ -76,6 +78,8 @@ def test_parse_number_digits(expected, test_input):
             "the     sun      is     hundred     and   twelve       km     away.",
             "the     sun      is     112 km     away.",
         ),
+        ("thirty and six hundred", "30 and 600"),
+        ("two hundred and thirty and six", "230 and 6"),
     ],
 )
 def test_parse_basic_sentences(expected, test_input):
@@ -124,6 +128,47 @@ def test_parse_separators_and_spacing(expected, test_input):
 )
 def test_parse_ambiguity_in_multipliers(expected, test_input):
     assert parse(test_input, LANG) == expected
+
+
+@pytest.mark.parametrize(
+    ("test_input", "types", "expected"),
+    [
+        (
+            "First day, the Twenty  First and one hundred and second",
+            {"cardinal"},
+            "First day, the Twenty  First and one hundred and second",
+        ),
+        (
+            "two and thirty seven coats, the twenty first",
+            {"cardinal"},
+            "2 and 37 coats, the twenty first",
+        ),
+        (
+            "two and thirty seven coats, the twenty first",
+            {"ordinal"},
+            "two and thirty seven coats, the 21st",
+        ),
+        (
+            "two and thirty seven coats, the twenty first",
+            set(),
+            "two and thirty seven coats, the twenty first",
+        ),
+        ("wait one second", {"cardinal"}, "wait 1 second"),
+        ("wait one second", {"ordinal"}, "wait one 2nd"),
+        ("two and twenty first", {"cardinal"}, "2 and twenty first"),
+        ("two and twenty first", {"ordinal"}, "two and 21st"),
+        ("two and twenty first", None, "2 and 21st"),
+        ("two third prizes", None, "2 3rd prizes"),
+        ("a second chance", None, "a 2nd chance"),
+    ],
+)
+def test_parse_types(test_input, types, expected):
+    assert parse(test_input, LANG, types=types) == expected
+
+
+def test_parse_unknown_type():
+    with pytest.raises(ValueError):  # noqa: PT011
+        parse("two", LANG, types={"fraction"})
 
 
 def test_parse_number_till_hundred():

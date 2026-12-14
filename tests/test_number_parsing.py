@@ -13,6 +13,11 @@ from number_parser.parser import LanguageData, parse_ordinal
         # numeric
         ("32", 32, None),
         (" 3 ", 3, None),
+        ("٣", 3, None),
+        ("三", None, None),
+        ("Ⅻ", None, None),
+        ("½", None, None),
+        ("²", None, "en"),
         # en
         ("eleven", 11, "en"),
         ("one hundred and forty two", 142, "en"),
@@ -126,6 +131,7 @@ def test_parse_case_of_string(expected, test_input, lang):
         ("fiftieth fifth", 55, "en"),
         ("fiftieth five", 55, "en"),
         ("fifty five", 55, "en"),
+        ("½", None, "en"),
     ],
 )
 def test_parse_ordinal(expected, test_input, lang):
@@ -135,23 +141,23 @@ def test_parse_ordinal(expected, test_input, lang):
 @pytest.mark.parametrize(
     ("test_input", "expected", "lang"),
     [
-        ("eleventh day of summer", "11 day of summer", "en"),
-        ("nineteenth may two thousand", "19 may 2000", "en"),
-        ("hundredth and one", "100 and 1", "en"),
-        ("one hundred and forty second", "142", "en"),
-        ("five thousandth and one", "5000 and 1", "en"),
-        ("thirty seven and fifth", "37 and 5", "en"),
+        ("eleventh day of summer", "11th day of summer", "en"),
+        ("nineteenth may two thousand", "19th may 2000", "en"),
+        ("hundredth and one", "100th and 1", "en"),
+        ("one hundred and forty second", "142nd", "en"),
+        ("five thousandth and one", "5000th and 1", "en"),
+        ("thirty seven and fifth", "37 and 5th", "en"),
         (
             "eighth month of year two thousand and twentieth",
-            "8 month of year 2020",
+            "8th month of year 2020th",
             "en",
         ),
         (
             "He crieth, a path with fifty fifth steps",
-            "He crieth, a path with 55 steps",
+            "He crieth, a path with 55th steps",
             "en",
         ),
-        ("twentieth seventh fiftieth third", "20 7 50 3", "en"),
+        ("twentieth seventh fiftieth third", "20th 7th 50th 3rd", "en"),
     ],
 )
 def test_parse_sentences_ordinal(expected, test_input, lang):
