@@ -7,8 +7,8 @@ SENTENCE_SEPARATORS = [".", ","]
 SUPPORTED_LANGUAGES = ["en", "es", "hi", "ru", "uk"]
 RE_BUG_LANGUAGES = ["hi"]
 _NUMBER_TYPES = {"cardinal", "ordinal"}
-# Longest digit string converted without an interpreter digit limit (int() is quadratic).
 _MAX_NUMBER_DIGITS = 4300
+"""Longest digit string converted without an interpreter digit limit (int() is quadratic)."""
 _SCALE_SKIP_TOKENS = {"en": ["and"]}
 """Skip tokens that can only follow a hundred or a bigger power of ten."""
 

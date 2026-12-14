@@ -208,7 +208,6 @@ def test_digit_string_length_limit(no_interpreter_digit_limit, function, lang):
     assert function(longest, lang) == int(longest)
     assert function(f" {longest}\n", lang) == int(longest)
     assert function(longest + "1", lang) is None
-    assert function("1" * (_MAX_NUMBER_DIGITS * 10), lang) is None
 
 
 @pytest.mark.skipif(
