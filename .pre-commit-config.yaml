@@ -1,7 +1,12 @@
 repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.16.10
+  rev: f12be1ebaa5351c1fc76472de98db2c3446c8253 # frozen: v0.16.10
   hooks:
   - id: ruff-check
     args: [--fix]
   - id: ruff-format
+- repo: https://github.com/zizmorcore/zizmor-pre-commit
+  rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
+  hooks:
+  - id: zizmor
+    args: [--no-progress, --fix]
