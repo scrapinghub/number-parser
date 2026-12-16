@@ -238,3 +238,13 @@ def test_fraction_with_long_digit_string(no_interpreter_digit_limit):
 def test_LanguageData_unsupported_language():
     with pytest.raises(ValueError, match='"xxxx" is not a supported language'):
         LanguageData("xxxx")
+
+
+def test_language_data_skip_tokens_are_instance_local():
+    language_data = LanguageData("en")
+    language_data.skip_tokens.append("zzdummy")
+    try:
+        assert parse_number("five zzdummy", language="en") is None
+        assert "zzdummy" not in LanguageData("en").skip_tokens
+    finally:
+        language_data.skip_tokens.pop()
