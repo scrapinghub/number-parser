@@ -1,6 +1,6 @@
 import pytest
 
-from number_parser import parse_number
+from number_parser import parse, parse_number
 from tests import HUNDREDS_DIRECTORY, PERMUTATION_DIRECTORY, _test_files
 
 LANG = "uk"
@@ -138,3 +138,26 @@ def test_parse_number_till_hundred():
 
 def test_parse_number_permutations():
     _test_files(PERMUTATION_DIRECTORY, LANG)
+
+
+@pytest.mark.parametrize(
+    ("test_input", "expected"),
+    [
+        ("п'ять", "5"),
+        ("п’ять", "5"),
+        ("п'ятсот", "500"),
+        ("дев'ятсот", "900"),
+        ("У сім’ї п'ятсот двадцять п’ять книг.", "У сім’ї 525 книг."),
+        ("Пʼять, дев’ять.", "5, 9."),
+    ],
+)
+def test_parse_apostrophes(test_input, expected):
+    assert parse(test_input, LANG) == expected
+
+
+def test_detect_ukrainian_with_apostrophe():
+    assert parse("п’ять") == "5"
+
+
+def test_preserve_apostrophes_when_cardinals_excluded():
+    assert parse("П'ять і дев’ять", LANG, types={"ordinal"}) == "П'ять і дев’ять"

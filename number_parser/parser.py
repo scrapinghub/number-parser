@@ -199,10 +199,13 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
 
 
 def _tokenize(input_string, language):
-    """Breaks string on any non-word character."""
+    """Split words while retaining separators for sentence reconstruction."""
     input_string = input_string.replace("\xad", "")
     if language in RE_BUG_LANGUAGES:
         return re.split(r"(\s+)", input_string)
+    if language == "uk":
+        # Apostrophes inside Ukrainian words are letters, not separators.
+        return re.findall(r"\w+(?:['’]\w+)*|\W", input_string)
     return re.split(r"(\W)", input_string)
 
 
@@ -215,9 +218,16 @@ def _strip_accents(word):
     )
 
 
-def _normalize_tokens(token_list):
-    """Converts all tokens to lowercase then removes accents."""
-    return [_strip_accents(token.lower()) for token in token_list]
+def _remove_apostrophes(text):
+    return text.replace("'", "").replace("’", "")
+
+
+def _normalize_token(token, language):
+    """Normalize a token for lookup without changing the original text."""
+    if language == "uk" and len(token) > 1:
+        # Match parse_number while keeping standalone quotation marks.
+        token = _remove_apostrophes(token)
+    return _strip_accents(token.lower())
 
 
 def _normalize_dict(lang_data):
@@ -286,7 +296,7 @@ def _valid_tokens_by_language(input_string):
     for language in SUPPORTED_LANGUAGES:
         lang_data = LanguageData(language)
         tokens = _tokenize(input_string, language)
-        normalized_tokens = _normalize_tokens(tokens)
+        normalized_tokens = [_normalize_token(token, language) for token in tokens]
         valid_list = [
             _is_number_token(token, lang_data) is not None
             or _is_skip_token(token, lang_data)
@@ -308,7 +318,7 @@ def parse_ordinal(input_string, language=None):
 
     lang_data = LanguageData(language)
     tokens = _tokenize(input_string, language)
-    normalized_tokens = _normalize_tokens(tokens)
+    normalized_tokens = [_normalize_token(token, language) for token in tokens]
     processed_tokens = [
         _apply_cardinal_conversion(token, lang_data) for token in normalized_tokens
     ]
@@ -333,12 +343,8 @@ def parse_number(input_string, language=None):
 
     lang_data = LanguageData(language)
 
-    # Normalize the input string by removing apostrophes
-    input_string = input_string.replace("'", "")
-    input_string = input_string.replace("’", "")
-
-    tokens = _tokenize(input_string, language)
-    normalized_tokens = _normalize_tokens(tokens)
+    tokens = _tokenize(_remove_apostrophes(input_string), language)
+    normalized_tokens = [_normalize_token(token, language) for token in tokens]
     for index, token in enumerate(normalized_tokens):
         if _is_cardinal_token(token, lang_data) or not token.strip():
             continue
@@ -468,7 +474,7 @@ def parse(input_string, language=None, types=None):  # noqa: PLR0915
         pending_whitespace.clear()
 
     for token in tokens:
-        compare_token = _strip_accents(token.lower())
+        compare_token = _normalize_token(token, language)
         ordinal_number = _is_ordinal_token(compare_token, lang_data)
 
         if not compare_token.strip():
