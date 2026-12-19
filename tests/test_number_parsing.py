@@ -12,6 +12,15 @@ from number_parser.parser import _MAX_NUMBER_DIGITS, LanguageData, parse_ordinal
         # empty / not-a-number
         ("", None, None),
         ("example of sentence", None, None),
+        # no number word, only blanks and skip tokens
+        ("-", None, None),
+        ("''", None, None),
+        ("’", None, None),
+        ("\xad", None, None),
+        (" and", None, "en"),
+        (" y", None, "es"),
+        ("''", None, "ru"),
+        ("''", None, "hi"),
         # numeric
         ("32", 32, None),
         (" 3 ", 3, None),
@@ -21,6 +30,7 @@ from number_parser.parser import _MAX_NUMBER_DIGITS, LanguageData, parse_ordinal
         ("½", None, None),
         ("²", None, "en"),
         # en
+        ("zero", 0, "en"),
         ("eleven", 11, "en"),
         ("one hundred and forty two", 142, "en"),
         ("two thousand and nineteen", 2_019, "en"),
@@ -142,9 +152,11 @@ def test_parse_case_of_string(expected, test_input, lang):
         ("two million twenty three thousand and forty ninth", 2_023_049, "en"),
         ("two million three thousand nine hundred and eighty fourth", 2_003_984, "en"),
         ("billionth", 1_000_000_000, "en"),
+        ("zeroth", 0, "en"),
         ("with goldsmith", None, "en"),
         ("th th", None, "en"),
         ("fifth fiftieth", None, "en"),
+        ("-", None, "en"),
         # Some ambiguos cases
         ("fiftieth fifth", 55, "en"),
         ("fiftieth five", 55, "en"),
@@ -195,6 +207,9 @@ def test_parse_sentences_ordinal(expected, test_input, lang):
         ("eleven", None, "en"),
         ("one hundred and forty two by a sentence", None, "en"),
         ("sentence / eleven", None, "en"),
+        ("-/-", None, "en"),
+        ("five / -", None, "en"),
+        ("zero over five", "0/5", "en"),
         ("one hundred and forty two by eleven", "142/11", "en"),
         ("one hundred and forty two divided by eleven", "142/11", "en"),
         ("one hundred and forty two / eleven", "142/11", "en"),
