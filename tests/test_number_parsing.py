@@ -1,4 +1,5 @@
 import sys
+import unicodedata
 
 import pytest
 
@@ -213,6 +214,24 @@ def test_combining_marks_in_number_words(text, language, expected):
 def test_combining_marks_do_not_expose_number_fragments():
     text = "сто\u0301ит, пожалуи\u0306ста"
     assert parse(text, "ru") == text
+
+
+def test_mark_after_space_stays_separate_from_number():
+    assert parse("a \u0301one", "en") == "a \u0301" + "1"
+
+
+def test_out_of_order_marks_are_not_normalized_as_a_run(monkeypatch):
+    normalize = unicodedata.normalize
+
+    def check_marks(form, text):
+        # Avoid a timing assertion: older Python versions reorder these marks
+        # in quadratic time if they reach normalize together.
+        assert "\u0301\u0316" not in text
+        return normalize(form, text)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(unicodedata, "normalize", check_marks)
+        assert parse("one" + "\u0301" * 100 + "\u0316" * 100, "en") == "1"
 
 
 def test_combining_marks_in_ordinals():

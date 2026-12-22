@@ -215,9 +215,14 @@ def _tokenize(input_string, language):
 
 def _strip_accents(word):
     """Removes accent from the input word."""
+    if word.isascii():
+        return word
+    # Decompose one character at a time to avoid reordering long runs of
+    # combining marks before discarding them.
     return "".join(
         char
-        for char in unicodedata.normalize("NFD", word)
+        for original in word
+        for char in unicodedata.normalize("NFD", original)
         if unicodedata.category(char) != "Mn"
     )
 
