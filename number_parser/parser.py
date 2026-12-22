@@ -198,11 +198,19 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
     return value_list, last_start
 
 
-def _tokenize(input_string, language):
-    """Breaks string on any non-word character."""
-    input_string = input_string.replace("\xad", "")
+def _tokenize(input_string, language, keep_soft_hyphens=False):
+    """Breaks string on any non-word character.
+
+    Soft hyphens (U+00AD) are removed unless *keep_soft_hyphens* is true, in
+    which case they stay inside their word so that the original text can be
+    echoed; callers must then remove them before matching number words.
+    """
+    if not keep_soft_hyphens:
+        input_string = input_string.replace("\xad", "")
     if language in RE_BUG_LANGUAGES:
         return re.split(r"(\s+)", input_string)
+    if keep_soft_hyphens:
+        return re.split(r"([^\w\xad])", input_string)
     return re.split(r"(\W)", input_string)
 
 
@@ -406,7 +414,7 @@ def parse(input_string, language=None, types=None):  # noqa: PLR0915
 
     lang_data = LanguageData(language)
 
-    tokens = _tokenize(input_string, language)
+    tokens = _tokenize(input_string, language, keep_soft_hyphens=True)
 
     final_sentence = []
     current_sentence = []
@@ -468,7 +476,7 @@ def parse(input_string, language=None, types=None):  # noqa: PLR0915
         pending_whitespace.clear()
 
     for token in tokens:
-        compare_token = _strip_accents(token.lower())
+        compare_token = _strip_accents(token.replace("\xad", "").lower())
         ordinal_number = _is_ordinal_token(compare_token, lang_data)
 
         if not compare_token.strip():
