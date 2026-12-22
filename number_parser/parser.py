@@ -199,8 +199,11 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
 
 
 def _tokenize(input_string, language):
-    """Split on non-word characters, keeping combining marks with their base."""
-    input_string = input_string.replace("\xad", "")
+    """Split on non-word characters, keeping combining marks with their base.
+
+    Soft hyphens (U+00AD) stay inside their word so that the original text can
+    be echoed; `_strip_accents` removes them before number words are matched.
+    """
     if language in RE_BUG_LANGUAGES:
         return re.split(r"(\s+)", input_string)
     if input_string.isascii():
@@ -210,7 +213,9 @@ def _tokenize(input_string, language):
     tokens = []
     start = 0
     for match in re.finditer(r"\W", input_string):
-        if match.start() > start and unicodedata.category(match[0]).startswith("M"):
+        if match[0] == "\xad" or (
+            match.start() > start and unicodedata.category(match[0]).startswith("M")
+        ):
             continue
         tokens.extend((input_string[start : match.start()], match[0]))
         start = match.end()
@@ -219,7 +224,8 @@ def _tokenize(input_string, language):
 
 
 def _strip_accents(word):
-    """Removes accent from the input word."""
+    """Removes accents and soft hyphens from the input word."""
+    word = word.replace("\xad", "")
     if word.isascii():
         return word
     # Decompose one character at a time to avoid reordering long runs of
