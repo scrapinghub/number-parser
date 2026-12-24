@@ -245,6 +245,28 @@ def test_digit_string_with_separator_control_characters():
     assert parse_number("5\x1c", "en") == 5
 
 
+@pytest.mark.parametrize(
+    ("test_input", "expected", "lang", "types"),
+    [
+        # Soft hyphens are kept in words that are not numbers...
+        ("jav\xadascript", "jav\xadascript", "en", None),
+        ("jav\xadascript", "jav\xadascript", None, None),
+        ("ऐ\xadसा", "ऐ\xadसा", "hi", None),
+        # ...and still ignored when matching number words.
+        ("twen\xadty one cows", "21 cows", "en", None),
+        ("twen\xadty one cows", "21 cows", None, None),
+        ("jav\xadascript is twen\xadty one", "jav\xadascript is 21", "en", None),
+        ("दो ला\xadख ऐ\xadसा", "200000 ऐ\xadसा", "hi", None),
+        ("twen\xadty fir\xadst", "21st", "en", None),
+        # Number words that are not converted are echoed unchanged.
+        ("twen\xadty fir\xadst", "twen\xadty fir\xadst", "en", {"cardinal"}),
+        ("twen\xadty one", "twen\xadty one", "en", {"ordinal"}),
+    ],
+)
+def test_parse_keeps_soft_hyphens_in_echoed_text(test_input, expected, lang, types):
+    assert parse(test_input, lang, types=types) == expected
+
+
 def test_fraction_with_long_digit_string(no_interpreter_digit_limit):
     too_long = "1" * (_MAX_NUMBER_DIGITS + 1)
     assert parse_fraction(f"{too_long}/2") is None
