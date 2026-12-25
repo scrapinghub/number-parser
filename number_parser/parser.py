@@ -1,3 +1,4 @@
+import json
 import re
 import sys
 import unicodedata
@@ -13,6 +14,12 @@ _SCALE_SKIP_TOKENS = {"en": ["and"]}
 """Skip tokens that can only follow a hundred or a bigger power of ten."""
 
 
+def _validate_language(language):
+    if language not in SUPPORTED_LANGUAGES:
+        quoted_language = json.dumps(str(language), ensure_ascii=False)
+        raise ValueError(f"{quoted_language} is not a supported language")
+
+
 class LanguageData:
     """Main language class to populate the requisite language-specific variables."""
 
@@ -26,8 +33,7 @@ class LanguageData:
     unit_and_direct_numbers = {}
 
     def __init__(self, language):
-        if language not in SUPPORTED_LANGUAGES:
-            raise ValueError(f'"{language}" is not a supported language')
+        _validate_language(language)
         language_info = import_module("number_parser.data." + language).info
         self.unit_numbers = _normalize_dict(language_info["UNIT_NUMBERS"])
         self.direct_numbers = _normalize_dict(language_info["DIRECT_NUMBERS"])
@@ -333,8 +339,16 @@ def parse_ordinal(input_string, language=None):
     return parse_number(output_string, language)
 
 
+def _validate_number_input(input_string, language):
+    if not isinstance(input_string, str):
+        raise TypeError("input_string must be a string")
+    if language is not None:
+        _validate_language(language)
+
+
 def parse_number(input_string, language=None):
     """Converts a single number written in natural language to a numeric type"""
+    _validate_number_input(input_string, language)
     stripped_string = input_string.strip()
     if not stripped_string:
         return None
@@ -370,6 +384,7 @@ def parse_number(input_string, language=None):
 
 def parse_fraction(input_string, language=None):
     """Converts a single number written in fraction to a numeric type"""
+    _validate_number_input(input_string, language)
     if not input_string.strip():
         return None
 

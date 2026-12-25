@@ -213,6 +213,33 @@ def test_parse_fraction(expected, test_input, lang):
 
 
 @pytest.mark.parametrize(
+    ("parser", "text"),
+    [
+        (parse_number, "5"),
+        (parse_number, "five"),
+        (parse_number, " "),
+        (parse_fraction, "1/2"),
+        (parse_fraction, "one over two"),
+        (parse_fraction, " "),
+    ],
+)
+def test_number_parsers_reject_unsupported_languages(parser, text):
+    with pytest.raises(ValueError, match='"fr" is not a supported language'):
+        parser(text, language="fr")
+
+
+@pytest.mark.parametrize("parser", [parse_number, parse_fraction])
+def test_number_parsers_require_text(parser):
+    with pytest.raises(TypeError, match="input_string must be a string"):
+        parser(None)
+
+
+def test_unsupported_language_error_escapes_newline():
+    with pytest.raises(ValueError, match=r'"fr\\n" is not a supported language'):
+        parse_number("five", language="fr\n")
+
+
+@pytest.mark.parametrize(
     ("text", "language", "expected"),
     [
         ("девяно\u0301сто пять", "ru", 95),
