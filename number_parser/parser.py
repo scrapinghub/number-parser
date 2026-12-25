@@ -199,21 +199,44 @@ def _build_number(token_list, lang_data):  # noqa: PLR0915
 
 
 def _tokenize(input_string, language):
-    """Split words while retaining separators for sentence reconstruction."""
+    """Split on non-word characters, keeping combining marks with their base."""
     input_string = input_string.replace("\xad", "")
     if language in RE_BUG_LANGUAGES:
         return re.split(r"(\s+)", input_string)
-    if language == "uk":
-        # Apostrophes inside Ukrainian words are letters, not separators.
-        return re.findall(r"\w+(?:['’]\w+)*|\W", input_string)
-    return re.split(r"(\W)", input_string)
+    if input_string.isascii():
+        return re.split(r"(\W)", input_string)
+
+    # Keep the original spelling for words that parse() passes through.
+    tokens = []
+    start = 0
+    for match in re.finditer(r"\W", input_string):
+        if match.start() > start and unicodedata.category(match[0]).startswith("M"):
+            continue
+        # Keep internal Ukrainian apostrophes, but preserve quotation marks.
+        if (
+            language == "uk"
+            and match[0] in "'’"
+            and match.start() > start
+            and match.end() < len(input_string)
+            and input_string[match.end()].isalpha()
+        ):
+            continue
+        tokens.extend((input_string[start : match.start()], match[0]))
+        start = match.end()
+    tokens.append(input_string[start:])
+    return tokens
 
 
 def _strip_accents(word):
     """Removes accent from the input word."""
+    if word.isascii():
+        return word
+    # Decompose one character at a time to avoid reordering long runs of
+    # combining marks before discarding them.
     return "".join(
         char
-        for char in unicodedata.normalize("NFD", word)
+        for original in word
+        for char in unicodedata.normalize("NFD", original)
         if unicodedata.category(char) != "Mn"
     )
 
