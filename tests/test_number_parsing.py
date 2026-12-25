@@ -1,4 +1,5 @@
 import sys
+import unicodedata
 
 import pytest
 
@@ -236,6 +237,49 @@ def test_number_parsers_require_text(parser):
 def test_unsupported_language_error_escapes_newline():
     with pytest.raises(ValueError, match=r'"fr\\n" is not a supported language'):
         parse_number("five", language="fr\n")
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "expected"),
+    [
+        ("девяно\u0301сто пять", "ru", 95),
+        ("три\u0301ста", "ru", 300),
+        ("ві\u0301сімдесят", "uk", 80),
+        ("во\u0301семьдесят", None, 80),
+        ("diecise\u0301is", "es", 16),
+    ],
+)
+def test_combining_marks_in_number_words(text, language, expected):
+    assert parse(text, language) == str(expected)
+    assert parse_number(text, language) == expected
+
+
+def test_combining_marks_do_not_expose_number_fragments():
+    text = "сто\u0301ит, пожалуи\u0306ста"
+    assert parse(text, "ru") == text
+
+
+def test_mark_after_space_stays_separate_from_number():
+    assert parse("a \u0301one", "en") == "a \u0301" + "1"
+
+
+def test_out_of_order_marks_are_not_normalized_as_a_run(monkeypatch):
+    normalize = unicodedata.normalize
+
+    def check_marks(form, text):
+        # Avoid a timing assertion: older Python versions reorder these marks
+        # in quadratic time if they reach normalize together.
+        assert "\u0301\u0316" not in text
+        return normalize(form, text)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(unicodedata, "normalize", check_marks)
+        assert parse("one" + "\u0301" * 100 + "\u0316" * 100, "en") == "1"
+
+
+def test_combining_marks_in_ordinals():
+    assert parse_ordinal("fi\u0301rst", "en") == 1
+    assert parse("fi\u0301rst, second", "en") == "1st, 2nd"
 
 
 @pytest.fixture
