@@ -1,6 +1,6 @@
 import pytest
 
-from number_parser import parse_number
+from number_parser import parse, parse_number
 from tests import HUNDREDS_DIRECTORY, PERMUTATION_DIRECTORY, _test_files
 
 LANG = "uk"
@@ -110,6 +110,8 @@ LANG = "uk"
         # Test cases with apostrophe
         ("п'ять", 5),
         ("п’ять", 5),
+        ("п'яти", 5),
+        ("п’ятьма", 5),
         ("п'ятдесят", 50),
         ("п’ятдесят", 50),
         ("п'ятисот", 500),
@@ -125,6 +127,7 @@ LANG = "uk"
         ("п’ятдесят тисяч", 50_000),
         ("дев'ять", 9),
         ("дев’ять", 9),
+        ("дев’яти", 9),
         ("дев'ятнадцять", 19),
         ("дев’ятнадцять", 19),
         ("дев'ятсот", 900),
@@ -143,3 +146,29 @@ def test_parse_number_till_hundred():
 
 def test_parse_number_permutations():
     _test_files(PERMUTATION_DIRECTORY, LANG)
+
+
+@pytest.mark.parametrize(
+    ("test_input", "expected"),
+    [
+        ("п'ять", "5"),
+        ("п’ять", "5"),
+        ("п’я\u0301ть", "5"),
+        ("п'ятсот", "500"),
+        ("дев'ятсот", "900"),
+        ("Від п’яти до дев'яти.", "Від 5 до 9."),
+        ("З п'ятьма друзями.", "З 5 друзями."),
+        ("У сім’ї п'ятсот двадцять п’ять книг.", "У сім’ї 525 книг."),
+        ("Пʼять, дев’ять.", "5, 9."),
+    ],
+)
+def test_parse_apostrophes(test_input, expected):
+    assert parse(test_input, LANG) == expected
+
+
+def test_detect_ukrainian_with_apostrophe():
+    assert parse("п’ять") == "5"
+
+
+def test_preserve_apostrophes_when_cardinals_excluded():
+    assert parse("П'ять і дев’ять", LANG, types={"ordinal"}) == "П'ять і дев’ять"
