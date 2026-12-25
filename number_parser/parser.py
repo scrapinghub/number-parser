@@ -219,7 +219,7 @@ def _strip_accents(word):
 
 
 def _remove_apostrophes(text):
-    return text.replace("'", "").replace("’", "")
+    return text.replace("'", "").replace("’", "").replace("ʼ", "")
 
 
 def _normalize_token(token, language):
@@ -231,8 +231,11 @@ def _normalize_token(token, language):
 
 
 def _normalize_dict(lang_data):
-    """Removes the accent from each key of input dictionary"""
-    return {_strip_accents(word): number for word, number in lang_data.items()}
+    """Remove accents and apostrophes from dictionary keys for lookup."""
+    return {
+        _strip_accents(_remove_apostrophes(word)): number
+        for word, number in lang_data.items()
+    }
 
 
 def _is_cardinal_token(token, lang_data):
