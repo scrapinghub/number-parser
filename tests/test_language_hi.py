@@ -41,6 +41,25 @@ def test_parse(expected, test_input):
     assert parse(test_input, LANG) == expected
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("दो लाख।", "200000।"),
+        ("दो सौ पाँच।", "205।"),
+        ("पाँच सौ.", "500."),
+        ("दो सौ पाँच, छह सौ।", "205, 600।"),
+        ("आठ-नौ सौ", "8-900"),
+        ("दो-तीन लाख", "2-300000"),
+    ],
+)
+def test_parse_preserves_punctuation(text, expected):
+    assert parse(text, LANG) == expected
+
+
+def test_parse_number_rejects_sentence_punctuation():
+    assert parse_number("दो लाख।", LANG) is None
+
+
 def test_parse_number_till_hundred():
     _test_files(HUNDREDS_DIRECTORY, LANG)
 
