@@ -223,12 +223,13 @@ def _strip_accents(word):
     if word.isascii():
         return word
     # Decompose one character at a time to avoid reordering long runs of
-    # combining marks before discarding them.
+    # combining marks before discarding them. Devanagari vowel signs and the
+    # virama are part of the word, so keep them.
     return "".join(
         char
         for original in word
         for char in unicodedata.normalize("NFD", original)
-        if unicodedata.category(char) != "Mn"
+        if unicodedata.category(char) != "Mn" or "\u0941" <= char <= "\u094d"
     )
 
 
