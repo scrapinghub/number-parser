@@ -21,6 +21,8 @@ os.chdir(Path(__file__).absolute().parent)
 VALID_KEYS = ["spellout-cardinal", "spellout-numbering"]
 INVALID_KEYS = ["cents"]
 CAPTURE_BRACKET_CONTENT = r"\{(.*?)\}"
+SKIPPED_FILES = ["root.json", "es-419.json"]
+VALID_FILE_NAME = r"[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?\.json"
 REQUIRED_NUMBERS_DATA = [
     "UNIT_NUMBERS",
     "DIRECT_NUMBERS",
@@ -136,11 +138,20 @@ def write_complete_data():
     Main function to extract data from source files , merge with supplementary data
     and write the combined results to the final target directory.
     """
-    for full_source_path in SOURCE_PATH.iterdir():
+    # "root" is not a language, "es-419" doesn't contain spell-out rules
+    source_paths = [
+        path for path in SOURCE_PATH.iterdir() if path.name not in SKIPPED_FILES
+    ]
+    invalid_names = sorted(
+        path.name
+        for path in source_paths
+        if not re.fullmatch(VALID_FILE_NAME, path.name)
+    )
+    if invalid_names:
+        raise ValueError(f"Invalid language file names: {invalid_names}")
+
+    for full_source_path in source_paths:
         file_name = full_source_path.name
-        if file_name in ["root.json", "es-419.json"]:
-            # "root" is not a language, "es-419" doesn't contain spell-out rules
-            continue
         full_target_path = TARGET_PATH / (file_name.split(".")[0] + ".py")
         full_supplementary_path = SUPPLEMENTARY_PATH / file_name
 
