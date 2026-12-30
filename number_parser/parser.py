@@ -4,7 +4,7 @@ import unicodedata
 from importlib import import_module
 
 SENTENCE_SEPARATORS = [".", ","]
-SUPPORTED_LANGUAGES = ["en", "es", "hi", "ru", "uk"]
+SUPPORTED_LANGUAGES = ("en", "es", "hi", "ru", "uk")
 RE_BUG_LANGUAGES = ["hi"]
 _NUMBER_TYPES = {"cardinal", "ordinal"}
 _MAX_NUMBER_DIGITS = 4300
@@ -34,7 +34,7 @@ class LanguageData:
         self.tens = _normalize_dict(language_info["TENS"])
         self.hundreds = _normalize_dict(language_info["HUNDREDS"])
         self.big_powers_of_ten = _normalize_dict(language_info["BIG_POWERS_OF_TEN"])
-        self.skip_tokens = language_info["SKIP_TOKENS"]
+        self.skip_tokens = list(language_info["SKIP_TOKENS"])
         self._scale_skip_tokens = _SCALE_SKIP_TOKENS.get(language, [])
 
         self.all_numbers = {
